@@ -135,10 +135,10 @@
         <p class="eyebrow">E-commerce</p>
         <h3>Cartline</h3>
         <p class="case-lede">
-          Catalogue, cart, checkout and orders across 24 endpoints. Refresh tokens are stored only as hashes
-          and rotated on every use, so a replayed token fails instead of opening a second session. Checkout
-          saves stock, the order with its price snapshot, and the emptied cart as one unit of work. Layered
-          Domain / Application / Infrastructure / Api, 67 tests, Docker Compose, CI on GitHub Actions.
+          A shop needs a catalogue, a cart that survives edits, and a checkout that cannot half-happen.
+          Cartline settles the cart, the stock movement and the order as one unit of work, and the order
+          keeps the price it was bought at. Sign-in is ASP.NET Core Identity with short-lived access tokens
+          and refresh tokens that are stored hashed and rotated on use.
         </p>
         <ul class="case-links">
           <li><a class="link" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener">Read the code</a></li>
@@ -153,22 +153,34 @@
       <div class="case-notes case-notes--wide">
         <ul class="decisions">
           <li>
-            Checkout is one SaveChanges. Stock, the order with its price snapshot, and the emptied cart are
-            written together, and a line that cannot be fulfilled rolls back the whole thing.
+            <strong>Checkout is one SaveChanges.</strong>
+            Stock is taken, the order is written with a price snapshot and the cart is emptied together; a
+            line that cannot be fulfilled rolls the whole unit of work back.
           </li>
           <li>
-            Refresh tokens are stored as SHA-256 hashes and rotated on every refresh, so a replayed token is
-            rejected rather than opening a second session.
+            <strong>Refresh tokens are hashes.</strong>
+            Access tokens last 15 minutes; refresh tokens are stored only as SHA-256 hashes, rotated on every
+            refresh, and a replayed token is rejected.
           </li>
           <li>
-            Order status moves through a whitelist of allowed transitions, so a client cannot send Paid
-            straight to Delivered.
+            <strong>Status moves through a whitelist.</strong>
+            Five states and an allowed-transition map inside the entity, so <code>Paid</code> cannot jump to
+            <code>Delivered</code> because a client sent the wrong number.
           </li>
           <li>
-            Products are retired, not deleted, so an old order still resolves the product it references.
+            <strong>Products are retired, not deleted.</strong>
+            <code>DELETE</code> sets <code>IsActive = false</code>, so an order from last year still resolves
+            the product it references.
           </li>
           <li>
-            Prices are read from the product row at checkout, never taken from the request body.
+            <strong>Prices are read, never trusted.</strong>
+            A cart line holds at most 99 units and every add re-reads price and stock from the product row,
+            not from the request body.
+          </li>
+          <li>
+            <strong>67 tests, 24 endpoints.</strong>
+            Domain rules, service tests over SQLite, and an integration test that walks register, add to cart,
+            check out and read the order.
           </li>
         </ul>
         <ul class="tags">
