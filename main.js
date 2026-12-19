@@ -1,4 +1,13 @@
-// Footer year and a border on the sticky bar once the page moves. Nothing else.
+// ---------------------------------------------------------------------------
+// Live demo links. This object is the single place to point the two buttons at
+// hosted instances. Put a full URL in a slot and that button becomes a normal
+// link; leave it empty and the button stays a disabled "Live demo" placeholder.
+// ---------------------------------------------------------------------------
+var LIVE_DEMOS = {
+  plantpulse: '',   // e.g. 'https://plantpulse.example.com'
+  cartline: ''      // e.g. 'https://cartline.example.com'
+};
+
 (function () {
   var year = document.getElementById('year');
   if (year) {
@@ -6,11 +15,29 @@
   }
 
   var bar = document.querySelector('.topbar');
-  if (!bar) return;
+  if (bar) {
+    var onScroll = function () {
+      bar.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
 
-  var onScroll = function () {
-    bar.classList.toggle('is-scrolled', window.scrollY > 8);
-  };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  var buttons = document.querySelectorAll('[data-live-demo]');
+  Array.prototype.forEach.call(buttons, function (button) {
+    var url = LIVE_DEMOS[button.getAttribute('data-live-demo')];
+    if (!url) {
+      button.setAttribute('aria-disabled', 'true');
+      button.setAttribute('title', 'Hosting is being set up');
+      button.textContent = 'Live demo soon';
+      return;
+    }
+
+    button.textContent = 'Live demo';
+    button.href = url;
+    button.target = '_blank';
+    button.rel = 'noopener';
+    button.removeAttribute('aria-disabled');
+    button.removeAttribute('title');
+  });
 })();
