@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mohamed Aldreny - Backend .NET Developer</title>
-<meta name="description" content="Mohamed Aldreny, backend .NET developer. Two published ASP.NET Core APIs: PlantPulse, industrial telemetry with background rule evaluation, and Cartline, an e-commerce backend.">
+<meta name="description" content="Mohamed Aldreny, backend .NET developer. Two published ASP.NET Core APIs: PlantPulse, industrial telemetry with background rule evaluation, and Hookline, webhook delivery with HMAC signing, retries and a dead letter queue.">
 <meta name="theme-color" content="#0a0b0d">
 <meta property="og:title" content="Mohamed Aldreny - Backend .NET Developer">
-<meta property="og:description" content="Two published ASP.NET Core APIs: industrial telemetry with background rule evaluation, and an e-commerce backend with a transactional checkout.">
+<meta property="og:description" content="Two published ASP.NET Core APIs: industrial telemetry with background rule evaluation, and webhook delivery with HMAC signing, retries and a dead letter queue.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aldreny.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -56,11 +56,11 @@
       </div>
       <div>
         <dt>Tests across both</dt>
-        <dd><span class="figure">146</span><span class="figure-note">unit and integration</span></dd>
+        <dd><span class="figure">154</span><span class="figure-note">unit and integration</span></dd>
       </div>
       <div>
         <dt>Endpoints</dt>
-        <dd><span class="figure">50</span><span class="figure-note">JWT or device key</span></dd>
+        <dd><span class="figure">46</span><span class="figure-note">device key or API key</span></dd>
       </div>
     </dl>
   </section>
@@ -73,6 +73,65 @@
 
     <!-- Lead project. A new project goes above this one: the .case + .case rule draws the
          separator, so the first article needs no extra markup. -->
+    <article class="case case--mirror">
+      <a class="case-shot case-shot--wide" href="https://github.com/Aldreny/hookline" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="assets/hookline.png" alt="The Hookline demo page mid-retry: a demo.flaky event waiting to retry, attempt 1 of 4 rejected with a 500 in 13 ms, and a backoff of 1.1s before attempt 2." width="1440" height="626" loading="lazy">
+      </a>
+
+      <div class="case-grid">
+        <div class="case-main">
+          <p class="eyebrow">Webhook delivery</p>
+          <h3>Hookline</h3>
+          <p class="case-lede">
+            Hookline takes an event once and delivers it to every subscriber as an HMAC-signed request.
+            Failures retry on an exponential backoff, what never lands goes to a dead letter queue, and you
+            can replay it. The demo page fires real events against the running service and shows every
+            attempt: status, latency, the response, and whether the subscriber's own signature check passed.
+            75 tests, CI green, deployed.
+          </p>
+          <ul class="case-links">
+            <li><a class="link" href="https://github.com/Aldreny/hookline" target="_blank" rel="noopener">Read the code</a></li>
+            <li><a class="btn btn-small btn-demo" data-live-demo="hookline" href="https://hookline-production-eb29af4d.up.railway.app" target="_blank" rel="noopener">Live demo</a></li>
+          </ul>
+          <ul class="tags">
+            <li>ASP.NET Core 8</li>
+            <li>EF Core</li>
+            <li>SQLite</li>
+            <li>HMAC signing</li>
+            <li>Background worker</li>
+            <li>xUnit</li>
+            <li>Docker</li>
+          </ul>
+        </div>
+
+        <div class="case-notes">
+          <ul class="decisions">
+            <li>
+              One attempt at a time per delivery. Due work is claimed with a single UPDATE ... RETURNING, and
+              a test runs six workers over 200 due deliveries and asserts the union is exactly 200 with no
+              duplicates.
+            </li>
+            <li>
+              Signatures cover the timestamp as well as the body, so a request replayed outside the window is
+              rejected. The README carries the verification code the demo subscriber actually uses.
+            </li>
+            <li>
+              Ingest is idempotent on a producer key, so a producer retrying its own POST does not create a
+              second event.
+            </li>
+            <li>
+              Secrets rotate without a gap: both the old and the new secret verify until the rotation
+              completes.
+            </li>
+            <li>
+              Replay keeps the attempt history instead of resetting it. The first version reset the counter,
+              collided with the unique index on delivery and attempt number, and left the delivery stuck.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
     <article class="case">
       <a class="case-shot case-shot--wide" href="https://github.com/Aldreny/plantpulse-api" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
         <img src="assets/plantpulse.png" alt="PlantPulse dashboard: four devices with their latest readings, a temperature chart for Kiln 1 with the 80 C limit drawn, and one open critical alert." width="1440" height="640" loading="lazy">
@@ -130,69 +189,6 @@
       </div>
     </article>
 
-    <article class="case case--split">
-      <div class="case-main">
-        <p class="eyebrow">E-commerce</p>
-        <h3>Cartline</h3>
-        <p class="case-lede">
-          A shop needs a catalogue, a cart that survives edits, and a checkout that cannot half-happen.
-          Cartline settles the cart, the stock movement and the order as one unit of work, and the order
-          keeps the price it was bought at. Sign-in is ASP.NET Core Identity with short-lived access tokens
-          and refresh tokens that are stored hashed and rotated on use.
-        </p>
-        <ul class="case-links">
-          <li><a class="link" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener">Read the code</a></li>
-          <li><a class="btn btn-small btn-demo" data-live-demo="cartline" href="https://cartline-api-production.up.railway.app/swagger" target="_blank" rel="noopener">Live demo</a></li>
-        </ul>
-      </div>
-
-      <a class="case-shot case-shot--square" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-        <img src="assets/cartline.png" alt="The Cartline API in Swagger: the Auth endpoint group and the Cart endpoint group, each route with its summary and a padlock on the routes that need a token." width="1400" height="622" loading="lazy">
-      </a>
-
-      <div class="case-notes case-notes--wide">
-        <ul class="decisions">
-          <li>
-            <strong>Checkout is one SaveChanges.</strong>
-            Stock is taken, the order is written with a price snapshot and the cart is emptied together; a
-            line that cannot be fulfilled rolls the whole unit of work back.
-          </li>
-          <li>
-            <strong>Refresh tokens are hashes.</strong>
-            Access tokens last 15 minutes; refresh tokens are stored only as SHA-256 hashes, rotated on every
-            refresh, and a replayed token is rejected.
-          </li>
-          <li>
-            <strong>Status moves through a whitelist.</strong>
-            Five states and an allowed-transition map inside the entity, so <code>Paid</code> cannot jump to
-            <code>Delivered</code> because a client sent the wrong number.
-          </li>
-          <li>
-            <strong>Products are retired, not deleted.</strong>
-            <code>DELETE</code> sets <code>IsActive = false</code>, so an order from last year still resolves
-            the product it references.
-          </li>
-          <li>
-            <strong>Prices are read, never trusted.</strong>
-            A cart line holds at most 99 units and every add re-reads price and stock from the product row,
-            not from the request body.
-          </li>
-          <li>
-            <strong>67 tests, 24 endpoints.</strong>
-            Domain rules, service tests over SQLite, and an integration test that walks register, add to cart,
-            check out and read the order.
-          </li>
-        </ul>
-        <ul class="tags">
-          <li>ASP.NET Core 8</li>
-          <li>EF Core</li>
-          <li>SQL Server</li>
-          <li>Identity &amp; JWT</li>
-          <li>FluentValidation</li>
-          <li>xUnit</li>
-        </ul>
-      </div>
-    </article>
   </section>
 
   <section class="section" id="site">
