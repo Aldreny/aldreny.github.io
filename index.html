@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohamed Aldreny - Junior .NET Backend Developer</title>
+<meta name="description" content="Mohamed Aldreny, junior .NET backend developer. ASP.NET Core APIs with layered architecture, EF Core, real tests and clear documentation.">
+<meta name="theme-color" content="#0a0b0d">
+<meta property="og:title" content="Mohamed Aldreny - Junior .NET Backend Developer">
+<meta property="og:description" content="ASP.NET Core APIs with layered architecture, EF Core, real tests and clear documentation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aldreny.github.io/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="mark" href="#top" aria-label="Mohamed Aldreny, back to top">
+    <span class="mark-dot" aria-hidden="true"></span>
+    <span>Mohamed Aldreny</span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <p class="eyebrow">Junior .NET Backend Developer</p>
+    <h1>Backend development in .NET,<br><span class="accent">one layer at a time.</span></h1>
+    <p class="lede">
+      ASP.NET Core, EF Core and SQL Server. Two published API projects with their tests,
+      CI and documentation. Based in Egypt, open to relocating to Cairo.
+    </p>
+    <ul class="hero-links">
+      <li><a class="btn btn-primary" href="https://github.com/Aldreny" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a class="btn" href="https://www.linkedin.com/in/mohamed-eldreny-887b38252" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a class="btn" href="mailto:mo7amedaldreny@gmail.com">Email</a></li>
+    </ul>
+  </section>
+
+  <section class="section" id="about">
+    <div class="section-head">
+      <h2><span class="num">01</span> About</h2>
+    </div>
+    <div class="about">
+      <div class="about-text">
+        <p>
+          I'm a junior backend developer working in .NET. I finished a BSc in Computer Science at Tanta
+          University in 2025, then a backend .NET diploma at Route IT Training Academy, and I'm currently
+          in the ASP.NET Core backend training at Elevate.
+        </p>
+        <p>
+          I'm working through two complete ASP.NET Core codebases: layered projects, EF Core, JWT
+          authentication, unit and integration tests, Docker and CI. What I'm studying in them is the part
+          that is easy to skip - validation, one error contract, migrations, and documentation that
+          explains how to run the thing.
+        </p>
+      </div>
+      <dl class="facts">
+        <div>
+          <dt>Based in</dt>
+          <dd>El Mahalla El Kubra, Gharbia, Egypt</dd>
+        </div>
+        <div>
+          <dt>Relocation</dt>
+          <dd>Open to moving to Cairo</dd>
+        </div>
+        <div>
+          <dt>Education</dt>
+          <dd>BSc Computer Science, Tanta University, 2025</dd>
+        </div>
+        <div>
+          <dt>Currently</dt>
+          <dd>ASP.NET Core backend training at Elevate</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="section-head">
+      <h2><span class="num">02</span> Projects</h2>
+      <p class="section-note">Two published ASP.NET Core APIs, each with its tests, CI and README.</p>
+    </div>
+
+    <article class="project">
+      <a class="shot" href="https://github.com/Aldreny/plantpulse-api" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="assets/plantpulse.png" alt="PlantPulse dashboard showing four devices, a live temperature chart for Kiln 1 and one open critical alert." width="1440" height="1000" loading="lazy">
+      </a>
+      <div class="project-body">
+        <p class="project-kicker">Industrial telemetry</p>
+        <h3>PlantPulse</h3>
+        <p class="project-text">
+          Devices push readings with their own hashed device API key, and ingestion is idempotent so a retry
+          never duplicates a row. A background worker evaluates threshold rules over a time window and opens or
+          resolves alerts, and the dashboard the API serves updates live over SignalR.
+        </p>
+        <ul class="tags">
+          <li>ASP.NET Core 8</li>
+          <li>EF Core</li>
+          <li>SQL Server</li>
+          <li>SignalR</li>
+          <li>Background workers</li>
+          <li>xUnit</li>
+          <li>Docker</li>
+        </ul>
+        <a class="project-link" href="https://github.com/Aldreny/plantpulse-api" target="_blank" rel="noopener">
+          github.com/Aldreny/plantpulse-api
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="project">
+      <a class="shot" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="assets/cartline.png" alt="A live response from the Cartline API: GET /api/products with sorting and paging, returning a page of products with stock, price and category." width="1400" height="980" loading="lazy">
+      </a>
+      <div class="project-body">
+        <p class="project-kicker">E-commerce</p>
+        <h3>Cartline</h3>
+        <p class="project-text">
+          Catalogue, cart, checkout and orders behind ASP.NET Core Identity and JWT, with refresh tokens
+          stored only as hashes and rotated on every use. Checkout runs as one unit of work: stock, the order
+          with its price snapshot, and the empty cart are saved together or not at all.
+        </p>
+        <ul class="tags">
+          <li>ASP.NET Core 8</li>
+          <li>EF Core</li>
+          <li>SQL Server</li>
+          <li>Identity &amp; JWT</li>
+          <li>FluentValidation</li>
+          <li>xUnit</li>
+          <li>Docker</li>
+        </ul>
+        <a class="project-link" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener">
+          github.com/Aldreny/cartline-api
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="section-head">
+      <h2><span class="num">03</span> Skills</h2>
+    </div>
+    <div class="skills">
+      <div class="skill-group">
+        <h3>Languages &amp; frameworks</h3>
+        <ul><li>C#</li><li>ASP.NET Core</li><li>Entity Framework Core</li><li>LINQ</li></ul>
+      </div>
+      <div class="skill-group">
+        <h3>Data</h3>
+        <ul><li>SQL Server</li><li>Database design</li><li>EF Core migrations</li></ul>
+      </div>
+      <div class="skill-group">
+        <h3>APIs &amp; security</h3>
+        <ul><li>RESTful APIs</li><li>JWT authentication</li><li>ASP.NET Core Identity</li><li>Swagger / OpenAPI</li></ul>
+      </div>
+      <div class="skill-group">
+        <h3>Engineering</h3>
+        <ul><li>Clean architecture</li><li>SOLID</li><li>Validation &amp; error contracts</li><li>Unit &amp; integration tests</li></ul>
+      </div>
+      <div class="skill-group">
+        <h3>Tooling</h3>
+        <ul><li>Git &amp; GitHub</li><li>GitHub Actions</li><li>Docker</li><li>xUnit</li><li>Postman</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <h2><span class="num">04</span> Contact</h2>
+    <p class="contact-line">
+      The quickest way to reach me is email:
+      <a href="mailto:mo7amedaldreny@gmail.com">mo7amedaldreny@gmail.com</a>.
+      I'm also on <a href="https://www.linkedin.com/in/mohamed-eldreny-887b38252" target="_blank" rel="noopener">LinkedIn</a>
+      and <a href="https://github.com/Aldreny" target="_blank" rel="noopener">GitHub</a>.
+    </p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>&copy; <span id="year">2026</span> Mohamed Aldreny</p>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
