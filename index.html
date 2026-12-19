@@ -35,14 +35,19 @@
 
 <main id="main">
   <section class="hero" id="top">
-    <p class="eyebrow">Backend .NET developer</p>
-    <h1>Mohamed Aldreny</h1>
-    <p class="hero-sentence">
-      Two systems published in the open: <strong>PlantPulse</strong>, an industrial telemetry API that
-      evaluates threshold rules outside the request path and streams a live dashboard, and
-      <strong>Cartline</strong>, an e-commerce backend where the cart, the stock and the order are settled
-      in one transaction.
-    </p>
+    <div class="hero-text">
+      <p class="eyebrow">Backend .NET developer</p>
+      <h1>Mohamed Aldreny</h1>
+      <p class="hero-sentence">
+        I build ASP.NET Core backends and put them in public: two APIs deployed and running, with the repos,
+        the tests and the CI open for anyone to read. Right now I'm in the ASP.NET Core training at Elevate
+        and building a webhook delivery service.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#work">See the work</a>
+        <a class="btn" href="assets/mohamed-aldreny-cv.pdf" download>Download CV</a>
+      </div>
+    </div>
 
     <dl class="figures">
       <div>
@@ -58,144 +63,114 @@
         <dd><span class="figure">50</span><span class="figure-note">JWT or device key</span></dd>
       </div>
     </dl>
-
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#work">See the work</a>
-      <a class="btn" href="assets/mohamed-aldreny-cv.pdf" download>Download CV</a>
-    </div>
   </section>
 
   <section class="section" id="work">
     <div class="section-head">
-      <h2><span class="num">01</span> Work</h2>
+      <h2>Work</h2>
       <p class="section-note">Two APIs, read as the decisions behind them.</p>
     </div>
 
+    <!-- Lead project. A new project goes above this one: the .case + .case rule draws the
+         separator, so the first article needs no extra markup. -->
     <article class="case">
-      <a class="case-shot" href="https://github.com/Aldreny/plantpulse-api" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+      <a class="case-shot case-shot--wide" href="https://github.com/Aldreny/plantpulse-api" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
         <img src="assets/plantpulse.png" alt="PlantPulse dashboard: four devices with their latest readings, a temperature chart for Kiln 1 with the 80 C limit drawn, and one open critical alert." width="1440" height="640" loading="lazy">
       </a>
 
-      <div class="case-body">
-        <div class="case-intro">
+      <div class="case-grid">
+        <div class="case-main">
           <p class="eyebrow">Industrial telemetry</p>
           <h3>PlantPulse</h3>
           <p class="case-lede">
-            A plant floor emits readings every few seconds, and the event that matters is rarely one hot
-            sample: it is a condition that holds for a while. The API takes readings from devices that
-            authenticate with their own key, and a worker outside the request path decides whether a
-            threshold has been true for an entire window. Alerts open, get acknowledged and resolve with
-            their history intact, and the dashboard the same API serves updates over SignalR.
+            Device telemetry and alerting for an industrial site. Each device registers with its own API key,
+            stored hashed, and pushes single or batched readings; ingestion is idempotent, so a retry never
+            duplicates a row. Alert rules are evaluated by a background worker over a time window rather
+            than on the request path, and alerts open and resolve from those evaluations. The dashboard the
+            API serves updates over SignalR. 79 tests, CI green, deployed.
           </p>
           <ul class="case-links">
             <li><a class="link" href="https://github.com/Aldreny/plantpulse-api" target="_blank" rel="noopener">Read the code</a></li>
-            <li>
-              <a class="btn btn-small btn-demo" data-live-demo="plantpulse" href="https://plantpulse-api-production-dbabed29.up.railway.app/" target="_blank" rel="noopener">Live demo</a>
-            </li>
+            <li><a class="btn btn-small btn-demo" data-live-demo="plantpulse" href="https://plantpulse-api-production-dbabed29.up.railway.app/" target="_blank" rel="noopener">Live demo</a></li>
+          </ul>
+          <ul class="tags">
+            <li>ASP.NET Core 8</li>
+            <li>EF Core</li>
+            <li>SQL Server</li>
+            <li>SignalR</li>
+            <li>Background workers</li>
+            <li>xUnit</li>
           </ul>
         </div>
 
-        <ul class="decisions">
-          <li>
-            <strong>Duplicates are stopped by the index, not by a check.</strong>
-            <code>(DeviceId, ClientReadingId)</code> is unique, so two requests racing on the same reading
-            end with one row and a duplicate count; the API answers 202 either way.
-          </li>
-          <li>
-            <strong>A rule fires on a window, never on a sample.</strong>
-            Evaluation runs every 30 seconds and the oldest sample must sit within 30 seconds of the window
-            start, so a gap in the data cannot open an alert.
-          </li>
-          <li>
-            <strong>One open alert per device and rule.</strong>
-            A <code>(DeviceId, RuleId, Status)</code> index enforces it; when the newest sample clears the
-            threshold the alert resolves itself with actor <code>system</code>, and every transition is a row
-            in <code>AlertEvents</code>.
-          </li>
-          <li>
-            <strong>Retention is safe to crash in.</strong>
-            Complete hours are rolled into <code>ReadingAggregates</code> and the raw rows deleted afterwards,
-            in that order, so an interrupted run is retried rather than lost.
-          </li>
-          <li>
-            <strong>The chart is capped at 180 points.</strong>
-            The series endpoint buckets a window when it holds more rows, and reads the hourly aggregates once
-            the raw rows are gone.
-          </li>
-          <li>
-            <strong>79 tests, 26 endpoints.</strong>
-            The integration tests log in, register a device, send the same reading twice and assert the
-            duplicate count through the real pipeline.
-          </li>
-        </ul>
-
-        <ul class="tags">
-          <li>ASP.NET Core 8</li>
-          <li>EF Core</li>
-          <li>SQL Server</li>
-          <li>SignalR</li>
-          <li>Background workers</li>
-          <li>xUnit</li>
-        </ul>
+        <div class="case-notes">
+          <ul class="decisions">
+            <li>
+              Duplicate readings are rejected by a unique index on device and client reading ID, so a retry
+              returns 202 instead of writing a second row.
+            </li>
+            <li>
+              Rules run on a window, not a single sample. Evaluation every 30 seconds, and the oldest sample
+              has to sit inside the window, so a gap in the data cannot open an alert.
+            </li>
+            <li>
+              One open alert per device and rule, enforced by an index, and every state change is written to
+              an events table.
+            </li>
+            <li>
+              Retention rolls complete hours into aggregates and deletes the raw rows afterwards, in that
+              order, so a crash mid-run retries instead of losing data.
+            </li>
+            <li>
+              The chart endpoint is capped at 180 points and falls back to the hourly aggregates once raw
+              rows are gone.
+            </li>
+          </ul>
+        </div>
       </div>
     </article>
 
-    <article class="case">
-      <a class="case-shot" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+    <article class="case case--split">
+      <div class="case-main">
+        <p class="eyebrow">E-commerce</p>
+        <h3>Cartline</h3>
+        <p class="case-lede">
+          Catalogue, cart, checkout and orders across 24 endpoints. Refresh tokens are stored only as hashes
+          and rotated on every use, so a replayed token fails instead of opening a second session. Checkout
+          saves stock, the order with its price snapshot, and the emptied cart as one unit of work. Layered
+          Domain / Application / Infrastructure / Api, 67 tests, Docker Compose, CI on GitHub Actions.
+        </p>
+        <ul class="case-links">
+          <li><a class="link" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener">Read the code</a></li>
+          <li><a class="btn btn-small btn-demo" data-live-demo="cartline" href="https://cartline-api-production.up.railway.app/swagger" target="_blank" rel="noopener">Live demo</a></li>
+        </ul>
+      </div>
+
+      <a class="case-shot case-shot--square" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
         <img src="assets/cartline.png" alt="The Cartline API in Swagger: the Auth endpoint group and the Cart endpoint group, each route with its summary and a padlock on the routes that need a token." width="1400" height="622" loading="lazy">
       </a>
 
-      <div class="case-body">
-        <div class="case-intro">
-          <p class="eyebrow">E-commerce</p>
-          <h3>Cartline</h3>
-          <p class="case-lede">
-            A shop needs a catalogue, a cart that survives edits, and a checkout that cannot half-happen.
-            Cartline settles the cart, the stock movement and the order as one unit of work, and the order
-            keeps the price it was bought at. Sign-in is ASP.NET Core Identity with short-lived access tokens
-            and refresh tokens that are stored hashed and rotated on use.
-          </p>
-          <ul class="case-links">
-            <li><a class="link" href="https://github.com/Aldreny/cartline-api" target="_blank" rel="noopener">Read the code</a></li>
-            <li>
-              <a class="btn btn-small btn-demo" data-live-demo="cartline" href="https://cartline-api-production.up.railway.app/swagger" target="_blank" rel="noopener">Live demo</a>
-            </li>
-          </ul>
-        </div>
-
+      <div class="case-notes case-notes--wide">
         <ul class="decisions">
           <li>
-            <strong>Checkout is one SaveChanges.</strong>
-            Stock is taken, the order is written with a price snapshot and the cart is emptied together; a
-            line that cannot be fulfilled rolls the whole unit of work back.
+            Checkout is one SaveChanges. Stock, the order with its price snapshot, and the emptied cart are
+            written together, and a line that cannot be fulfilled rolls back the whole thing.
           </li>
           <li>
-            <strong>Refresh tokens are hashes.</strong>
-            Access tokens last 15 minutes; refresh tokens are stored only as SHA-256 hashes, rotated on every
-            refresh, and a replayed token is rejected.
+            Refresh tokens are stored as SHA-256 hashes and rotated on every refresh, so a replayed token is
+            rejected rather than opening a second session.
           </li>
           <li>
-            <strong>Status moves through a whitelist.</strong>
-            Five states and an allowed-transition map inside the entity, so <code>Paid</code> cannot jump to
-            <code>Delivered</code> because a client sent the wrong number.
+            Order status moves through a whitelist of allowed transitions, so a client cannot send Paid
+            straight to Delivered.
           </li>
           <li>
-            <strong>Products are retired, not deleted.</strong>
-            <code>DELETE</code> sets <code>IsActive = false</code>, so an order from last year still resolves
-            the product it references.
+            Products are retired, not deleted, so an old order still resolves the product it references.
           </li>
           <li>
-            <strong>Prices are read, never trusted.</strong>
-            A cart line holds at most 99 units and every add re-reads price and stock from the product row,
-            not from the request body.
-          </li>
-          <li>
-            <strong>67 tests, 24 endpoints.</strong>
-            Domain rules, service tests over SQLite, and an integration test that walks register, add to cart,
-            check out and read the order.
+            Prices are read from the product row at checkout, never taken from the request body.
           </li>
         </ul>
-
         <ul class="tags">
           <li>ASP.NET Core 8</li>
           <li>EF Core</li>
@@ -210,7 +185,7 @@
 
   <section class="section" id="site">
     <div class="section-head">
-      <h2><span class="num">02</span> How this site is built</h2>
+      <h2>How this site is built</h2>
     </div>
     <div class="site-block">
       <p>
@@ -224,38 +199,23 @@
 
   <section class="section" id="about">
     <div class="section-head">
-      <h2><span class="num">03</span> About</h2>
+      <h2>About</h2>
     </div>
     <div class="about">
       <div class="about-text">
         <p>
-          I'm a junior backend developer working in .NET. BSc Computer Science at Tanta University, 2025,
-          then a backend .NET diploma at Route IT Training Academy, and currently the ASP.NET Core backend
-          training at Elevate.
+          I finished a BSc in Computer Science at Tanta University in 2025, then a backend .NET diploma at
+          Route IT Training Academy. I'm in the ASP.NET Core backend training at Elevate now.
         </p>
         <p>
-          Both projects above are my own, published with their tests and CI. Neither is client work: what I
-          have to show is code you can read, run and check.
+          Most of what I know comes from two APIs I built end to end: layered projects, EF Core on SQL
+          Server, JWT with refresh tokens stored as hashes and rotated, a background worker for alert
+          evaluation, SignalR for live updates, Docker, and CI on GitHub Actions. The part I keep coming back
+          to is the part that's easy to skip: validation, one error contract, idempotent ingestion,
+          migrations, and a README someone can actually run. Based in El Mahalla El Kubra, open to relocating
+          to Cairo.
         </p>
       </div>
-      <dl class="facts">
-        <div>
-          <dt>Based in</dt>
-          <dd>El Mahalla El Kubra, Gharbia, Egypt</dd>
-        </div>
-        <div>
-          <dt>Relocation</dt>
-          <dd>Open to moving to Cairo</dd>
-        </div>
-        <div>
-          <dt>Education</dt>
-          <dd>BSc Computer Science, Tanta University, 2025</dd>
-        </div>
-        <div>
-          <dt>Currently</dt>
-          <dd>ASP.NET Core backend training at Elevate</dd>
-        </div>
-      </dl>
     </div>
 
     <div class="skills">
@@ -279,7 +239,9 @@
   </section>
 
   <section class="section contact" id="contact">
-    <h2><span class="num">04</span> Contact</h2>
+    <div class="section-head">
+      <h2>Contact</h2>
+    </div>
     <p class="contact-line">
       <a href="mailto:mo7amedaldreny@gmail.com">mo7amedaldreny@gmail.com</a>
       <span class="dot" aria-hidden="true">·</span>
