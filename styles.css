@@ -378,6 +378,8 @@ h3 {
 .contact { padding-bottom: 84px; }
 .contact-line {
   margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -385,6 +387,8 @@ h3 {
   font-size: clamp(1.15rem, 2.6vw, 1.6rem);
   letter-spacing: -0.015em;
 }
+.contact-line li { white-space: nowrap; }
+.contact-line li:not(:last-child)::after { content: "\00b7"; margin-left: 12px; color: var(--muted); }
 .contact-line a {
   color: var(--accent);
   text-decoration: none;
