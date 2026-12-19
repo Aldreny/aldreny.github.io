@@ -4,8 +4,8 @@
 // link; leave it empty and the button stays a disabled "Live demo" placeholder.
 // ---------------------------------------------------------------------------
 var LIVE_DEMOS = {
-  plantpulse: '',   // e.g. 'https://plantpulse.example.com'
-  cartline: ''      // e.g. 'https://cartline.example.com'
+  plantpulse: 'https://plantpulse-api-production-dbabed29.up.railway.app/',
+  cartline: 'https://cartline-api-production.up.railway.app/swagger'
 };
 
 (function () {
