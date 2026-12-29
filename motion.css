@@ -1,0 +1,213 @@
+/* ---------------------------------------------------------------------------
+   Motion layer. Loaded after styles.css. No libraries, no webfonts, no images:
+   every effect below animates transform, opacity or clip only.
+   Everything is opt-in behind html.js, so with JavaScript off the page renders
+   in its final state, unchanged.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);   /* expo-out: fast start, long settle */
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ---------- top bar: scroll progress hairline + animated nav underline ---- */
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(169, 155, 255, 0.15), var(--accent));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.topnav a { position: relative; }
+.topnav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 420ms var(--ease), color 180ms ease;
+}
+.topnav a:hover::after,
+.topnav a:focus-visible::after,
+.topnav a[aria-current="true"]::after { transform: scaleX(1); }
+.topnav a[aria-current="true"] { color: var(--text); }
+
+/* ---------- hero ---------------------------------------------------------- */
+
+.hero { position: relative; isolation: isolate; }
+
+.hero-glow {
+  position: absolute;
+  z-index: -1;
+  top: -180px;
+  left: -140px;
+  width: 720px;
+  height: 620px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(169, 155, 255, 0.13),
+    rgba(169, 155, 255, 0.05) 55%,
+    transparent 78%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+}
+html.js .hero-glow { animation: glow-drift 22s var(--ease-soft) infinite alternate; }
+@keyframes glow-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(46px, 26px, 0) scale(1.07); }
+}
+
+.hero-name {
+  font-size: clamp(3rem, 8.6vw, 5.9rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  font-weight: 660;
+}
+.hero-name .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.055em;
+}
+.hero-name .line > span {
+  display: block;
+  will-change: transform;
+}
+html.js .hero-name .line > span { transform: translateY(112%); }
+html.js.is-ready .hero-name .line > span {
+  transform: translateY(0);
+  transition: transform 1050ms var(--ease);
+}
+html.js.is-ready .hero-name .line:nth-child(1) > span { transition-delay: 90ms; }
+html.js.is-ready .hero-name .line:nth-child(2) > span { transition-delay: 210ms; }
+
+/* ---------- entrance reveals --------------------------------------------- */
+
+html.js :is(.eyebrow, .hero-sentence, .hero-actions, .figures,
+             .section-head, .case, .site-block, .about-text, .skill-group,
+             .contact-line) {
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: opacity, transform;
+}
+html.js :is(.eyebrow, .hero-sentence, .hero-actions, .figures,
+             .section-head, .case, .site-block, .about-text, .skill-group,
+             .contact-line).in {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 780ms var(--ease) var(--rd, 0ms),
+    transform 780ms var(--ease) var(--rd, 0ms);
+}
+
+/* the hero staggers off the load sequence rather than the scroll observer */
+html.js.is-ready .hero-sentence { transition-delay: 340ms; }
+html.js.is-ready .hero-actions  { transition-delay: 430ms; }
+html.js.is-ready .figures      { transition-delay: 500ms; }
+
+/* ---------- section index numerals --------------------------------------- */
+
+main { counter-reset: sec; }
+main .section { counter-increment: sec; }
+.section-head h2::before {
+  content: counter(sec, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  opacity: 0.9;
+  margin-right: 15px;
+  vertical-align: 1px;
+}
+
+/* ---------- project screenshot: curtain lift + settle -------------------- */
+
+.case-shot { position: relative; overflow: hidden; }
+.shot-frame { display: block; will-change: transform; }
+.case-shot img {
+  will-change: transform;
+  transform-origin: 50% 40%;
+}
+html.js .case-shot img { transform: scale(1.055); }
+html.js .case-shot.in img {
+  transform: scale(1);
+  transition: transform 1600ms var(--ease);
+}
+
+.shot-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--bg);
+  transform-origin: 50% 0;
+  border-bottom: 1px solid rgba(169, 155, 255, 0.55);
+  pointer-events: none;
+}
+html.js .shot-veil {
+  transform: scaleY(1);
+}
+html.js .case-shot.in .shot-veil {
+  transform: scaleY(0);
+  transition: transform 1000ms var(--ease) 120ms;
+}
+
+/* ---------- hover: quiet lift on the screenshots ------------------------- */
+
+.case-shot { transition: border-color 320ms ease, box-shadow 420ms var(--ease); }
+.case-shot:hover,
+.case-shot:focus-visible {
+  border-color: #33384a;
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- figures ------------------------------------------------------ */
+
+.figure { font-variant-numeric: tabular-nums; }
+
+/* ---------- reduced motion ---------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .hero-glow { animation: none; }
+  html.js .hero-name .line > span,
+  html.js :is(.eyebrow, .hero-sentence, .hero-actions, .figures,
+               .section-head, .case, .site-block, .about-text, .skill-group,
+               .contact-line) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  html.js .case-shot img { transform: none; }
+  html.js .shot-veil { display: none; }
+  .scroll-progress { display: none; }
+  .topnav a::after { transition: none; }
+}
+
+/* ---------- small screens ------------------------------------------------ */
+
+@media (max-width: 640px) {
+  html.js :is(.eyebrow, .hero-sentence, .hero-actions, .figures,
+               .section-head, .case, .site-block, .about-text, .skill-group,
+               .contact-line) { transform: translateY(12px); }
+  .hero-name { letter-spacing: -0.04em; }
+  .hero-glow { width: 460px; height: 400px; top: -120px; left: -110px; }
+}
+
+/* the top bar needs to stay opaque behind the large hero type */
+.topbar::before {
+  background: rgba(10, 11, 13, 0.97);
+  backdrop-filter: blur(18px) saturate(1.05);
+  -webkit-backdrop-filter: blur(18px) saturate(1.05);
+}

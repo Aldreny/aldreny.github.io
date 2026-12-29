@@ -11,12 +11,15 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aldreny.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("js");</script>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
+  <span class="scroll-progress" aria-hidden="true"></span>
   <div class="topbar-inner">
     <a class="mark" href="#top" aria-label="Mohamed Aldreny, back to top">
       <span class="mark-dot" aria-hidden="true"></span>
@@ -35,9 +38,13 @@
 
 <main id="main">
   <section class="hero" id="top">
+    <span class="hero-glow" aria-hidden="true"></span>
     <div class="hero-text">
       <p class="eyebrow">Backend .NET developer</p>
-      <h1>Mohamed Aldreny</h1>
+      <h1 class="hero-name">
+        <span class="line"><span>Mohamed</span></span>
+        <span class="line"><span>Aldreny</span></span>
+      </h1>
       <p class="hero-sentence">
         I build ASP.NET Core backends and put them in public: two APIs deployed and running, with the repos,
         the tests and the CI open for anyone to read. Right now I'm in the ASP.NET Core training at Elevate
@@ -52,15 +59,15 @@
     <dl class="figures">
       <div>
         <dt>APIs published</dt>
-        <dd><span class="figure">2</span><span class="figure-note">both with CI</span></dd>
+        <dd><span class="figure" data-count="2">2</span><span class="figure-note">both with CI</span></dd>
       </div>
       <div>
         <dt>Tests across both</dt>
-        <dd><span class="figure">154</span><span class="figure-note">unit and integration</span></dd>
+        <dd><span class="figure" data-count="154">154</span><span class="figure-note">unit and integration</span></dd>
       </div>
       <div>
         <dt>Endpoints</dt>
-        <dd><span class="figure">46</span><span class="figure-note">device key or API key</span></dd>
+        <dd><span class="figure" data-count="46">46</span><span class="figure-note">device key or API key</span></dd>
       </div>
     </dl>
   </section>
@@ -197,10 +204,11 @@
     </div>
     <div class="site-block">
       <p>
-        Static HTML, one stylesheet and about twenty lines of JavaScript, published by GitHub Pages straight
+        Static HTML, two stylesheets and about 220 lines of JavaScript, published by GitHub Pages straight
         from <a class="link" href="https://github.com/Aldreny/aldreny.github.io" target="_blank" rel="noopener">github.com/Aldreny/aldreny.github.io</a>.
-        No framework, no build step, no CDN fonts, because a portfolio should arrive in one request, survive
-        without JavaScript, and still open in ten years.
+        No framework, no build step, no CDN fonts and no animation library: the motion is CSS transitions and
+        one IntersectionObserver, so a portfolio should arrive in a few requests, survive without JavaScript,
+        and still open in ten years.
       </p>
     </div>
   </section>
