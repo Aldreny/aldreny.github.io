@@ -414,3 +414,80 @@ html.js .case-shot.in .shot-veil {
 @media (prefers-reduced-motion: reduce) {
   .story { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   The field behind the hero. A faint grid of hairlines with its light falling
+   off toward the edges, and three deliveries crossing it on the grid's own
+   rows. The grid is painted by CSS, so it is there with JavaScript off; the
+   crossings are built by main.js and are gone under reduced motion.
+   --------------------------------------------------------------------------- */
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(95% 82% at 20% 0%,
+      rgba(10, 11, 13, 0) 0%,
+      rgba(10, 11, 13, 0.46) 46%,
+      rgba(10, 11, 13, 0.92) 86%),
+    repeating-linear-gradient(90deg, rgba(169, 155, 255, 0.038) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(0deg, rgba(169, 155, 255, 0.031) 0 1px, transparent 1px 96px);
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  --cell: 96px;
+  transition: opacity 1400ms ease;
+}
+html.js .hero.is-settled .field { opacity: 0.42; }
+
+.field-pulse {
+  position: absolute;
+  left: 0;
+  width: 26%;
+  height: 1px;
+  opacity: 0.5;
+  will-change: transform;
+  background: linear-gradient(90deg,
+    rgba(169, 155, 255, 0) 0%,
+    rgba(169, 155, 255, 0.04) 42%,
+    rgba(169, 155, 255, 0.28) 84%,
+    rgba(169, 155, 255, 0.55) 95%,
+    rgba(169, 155, 255, 0) 100%);
+  animation: field-travel 19s linear infinite;
+}
+.field-pulse:nth-child(1) { top: calc(var(--cell) * 2); animation-duration: 19s; animation-delay: -3s; }
+.field-pulse:nth-child(2) { top: calc(var(--cell) * 5); animation-duration: 27s; animation-delay: -12s; }
+.field-pulse:nth-child(3) { top: calc(var(--cell) * 7); animation-duration: 23s; animation-delay: -18s; opacity: 0.3; }
+
+@keyframes field-travel {
+  from { transform: translate3d(-115%, 0, 0); }
+  to   { transform: translate3d(330%, 0, 0); }
+}
+
+@media (max-width: 820px) {
+  .hero::before {
+    background-image:
+      radial-gradient(130% 100% at 24% 4%,
+        rgba(10, 11, 13, 0) 0%,
+        rgba(10, 11, 13, 0.45) 55%,
+        rgba(10, 11, 13, 0.9) 100%),
+      repeating-linear-gradient(90deg, rgba(169, 155, 255, 0.036) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(0deg, rgba(169, 155, 255, 0.03) 0 1px, transparent 1px 64px);
+  }
+  .field { --cell: 64px; }
+  .field-pulse:nth-child(1) { animation-duration: 23s; }
+  .field-pulse:nth-child(2) { animation-duration: 31s; }
+  .field-pulse:nth-child(3) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field { display: none; }
+}

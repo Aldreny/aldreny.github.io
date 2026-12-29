@@ -110,6 +110,7 @@ var LIVE_DEMOS = {
 
   var ready = function () {
     root.classList.add('is-ready');
+    if (heroEl) heroEl.classList.add('is-settled');
     Array.prototype.forEach.call(heroParts, function (el) {
       el.classList.add('in');
     });
@@ -193,6 +194,22 @@ var LIVE_DEMOS = {
     document.addEventListener('visibilitychange', onHide);
     window.setTimeout(finishStory, STORY_END);
   };
+
+  // --- 1c. the field behind the hero ---------------------------------------
+  // Three deliveries crossing the grid, built here so nothing moves under
+  // reduced motion. The grid itself is CSS and is there either way.
+  var buildField = function () {
+    var field = document.createElement('span');
+    field.className = 'field';
+    field.setAttribute('aria-hidden', 'true');
+    field.innerHTML =
+      '<span class="field-pulse"></span>' +
+      '<span class="field-pulse"></span>' +
+      '<span class="field-pulse"></span>';
+    heroEl.appendChild(field);
+  };
+
+  if (heroEl && !reduce) buildField();
 
   if (reduce) {
     ready();
