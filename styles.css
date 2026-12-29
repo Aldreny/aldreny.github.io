@@ -499,7 +499,7 @@ table.ep .m { color: var(--accent); }
 
 /* ---------- narrow ---------- */
 
-@media (max-width: 1180px) {
+@media (max-width: 1270px) {
   .cell-loc { display: none; }
   .strip-cv { margin-left: auto; }
 }
