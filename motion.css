@@ -211,3 +211,206 @@ html.js .case-shot.in .shot-veil {
   backdrop-filter: blur(18px) saturate(1.05);
   -webkit-backdrop-filter: blur(18px) saturate(1.05);
 }
+
+/* ---------------------------------------------------------------------------
+   The opening story. One event leaves hookline, the subscriber answers 500, the
+   delivery backs off and retries, the second attempt lands. Then the wire and
+   its log go, and the name and the figures take the space.
+
+   main.js builds this: JavaScript on, motion allowed, once per session. None of
+   this markup ships in index.html, so with JavaScript off it does not exist.
+   --------------------------------------------------------------------------- */
+
+.story {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  pointer-events: none;
+  --fail: #e0917c;
+  --ok: var(--accent);
+  --travel: cubic-bezier(0.42, 0, 0.24, 1);
+  transition: opacity 340ms ease;
+}
+.story-out { opacity: 0; }
+
+/* the two ends of the delivery */
+.story-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #868c99;
+  opacity: 0;
+  animation: story-route-in 420ms var(--ease) 120ms both;
+}
+
+/* the wire itself: the line draws, the nodes stay round */
+.story-rail {
+  position: relative;
+  height: 1px;
+  margin-top: 9px;
+  background-image: linear-gradient(90deg, #2c313b, #3d4350 55%, #2c313b);
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  animation: story-rail-in 560ms var(--ease) 200ms both;
+}
+.story-rail::before,
+.story-rail::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #3f4551;
+}
+.story-rail::before { left: -2px; }
+.story-rail::after { right: -2px; }
+
+/* the backoff: a dashed stretch that fills the wire while the retry waits */
+.story-wait {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, rgba(169, 155, 255, 0.45) 0 5px, transparent 5px 11px);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: story-wait 1150ms linear 2540ms both;
+}
+
+.story-node {
+  position: absolute;
+  top: 50%;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  opacity: 0;
+}
+.story-node--fail { background: var(--fail); animation: story-node-fail 520ms ease 1990ms both; }
+.story-node--ok { background: var(--ok); animation: story-node-ok 900ms var(--ease) 4640ms both; }
+
+/* the event on its way */
+.story-token {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(169, 155, 255, 0.1), 0 0 16px rgba(169, 155, 255, 0.55);
+  opacity: 0;
+}
+.story-token--1 {
+  animation:
+    story-pop 160ms var(--ease) 600ms both,
+    story-go 1330ms var(--travel) 660ms both,
+    story-reject 400ms ease 1990ms both;
+}
+.story-token--2 {
+  animation:
+    story-pop 160ms var(--ease) 3480ms both,
+    story-go 1100ms var(--travel) 3540ms both,
+    story-fade 300ms ease 4660ms both;
+}
+
+/* what each attempt came back with */
+.story-log {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 21px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.story-row {
+  display: grid;
+  grid-template-columns: 100px 52px 62px auto;
+  align-items: baseline;
+  opacity: 0;
+}
+.story-row--wait { color: #6e7480; }
+.story-row--wait span { grid-column: 1 / -1; }
+.story-row--1 { animation: story-in 240ms ease 1990ms both; }
+.story-row--wait { animation: story-in 220ms ease 2560ms both; }
+.story-row--2 { animation: story-in 240ms ease 4660ms both; }
+.story-code--500 { color: var(--fail); }
+.story-code--200 { color: var(--ok); }
+.story-tag {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+
+@keyframes story-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes story-route-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes story-rail-in {
+  from { background-size: 0% 1px; }
+  to   { background-size: 100% 1px; }
+}
+@keyframes story-pop {
+  from { opacity: 0; transform: scale(0.3); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes story-go {
+  from { left: 0; }
+  to   { left: 100%; }
+}
+@keyframes story-reject {
+  0%   { opacity: 1; transform: translateX(0) scale(1); }
+  45%  { transform: translateX(-26px) scale(0.9); }
+  100% { opacity: 0; transform: translateX(-26px) scale(0.75); }
+}
+@keyframes story-fade {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes story-wait {
+  0%   { transform: scaleX(0); opacity: 0.85; }
+  80%  { transform: scaleX(1); opacity: 0.85; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes story-node-fail {
+  0%   { opacity: 0; transform: scale(0.4); }
+  30%  { opacity: 1; transform: scale(1.25); }
+  60%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes story-node-ok {
+  0%   { opacity: 0; transform: scale(0.5); box-shadow: 0 0 0 0 rgba(169, 155, 255, 0.5); }
+  20%  { opacity: 1; transform: scale(1.3); }
+  55%  { opacity: 1; transform: scale(1); box-shadow: 0 0 0 8px rgba(169, 155, 255, 0); }
+  100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 8px rgba(169, 155, 255, 0); }
+}
+
+@media (max-width: 640px) {
+  .story-head { font-size: 10px; }
+  .story-log { font-size: 11.5px; line-height: 19px; margin-top: 18px; }
+  .story-row { grid-template-columns: 88px 44px 54px auto; }
+  .story-rail::before, .story-rail::after { width: 4px; height: 4px; margin-top: -2px; }
+  .story-rail::before { left: -1.5px; }
+  .story-rail::after { right: -1.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story { display: none; }
+}

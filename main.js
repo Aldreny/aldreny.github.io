@@ -44,7 +44,8 @@ var LIVE_DEMOS = {
 
 // ---------------------------------------------------------------------------
 // Motion. Four pieces, all in this file, no libraries:
-//   1. the load sequence for the hero
+//   1. the opening story: one delivery, a 500, a retry that lands, and the
+//      name rising out of it
 //   2. entrance reveals as blocks come into view (IntersectionObserver)
 //   3. the project screenshots: a curtain lifts off each one
 //   4. small live details: scroll progress, active nav item, counters, drift
@@ -56,6 +57,7 @@ var LIVE_DEMOS = {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canObserve = 'IntersectionObserver' in window;
 
+  var heroEl = document.querySelector('.hero');
   var heroParts = document.querySelectorAll(
     '.eyebrow, .hero-sentence, .hero-actions, .figures'
   );
@@ -68,14 +70,134 @@ var LIVE_DEMOS = {
   var navLinks = document.querySelectorAll('.topnav a');
 
   // --- 1. the hero: name lines rise, then the rest follows -----------------
+  var countersStarted = false;
+
+  var runCount = function (el) {
+    var target = parseInt(el.getAttribute('data-count'), 10);
+    if (isNaN(target) || target < 4) return;
+    var start = null;
+    var duration = 1150;
+    var step = function (now) {
+      if (start === null) start = now;
+      var t = Math.min((now - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = String(target);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  };
+
+  // the figures count up as they arrive, not while they are still hidden
+  var startCounters = function () {
+    if (countersStarted || reduce || !canObserve || !figures.length) return;
+    countersStarted = true;
+    var countIo = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          runCount(entry.target);
+          countIo.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.6 }
+    );
+    Array.prototype.forEach.call(figures, function (el) {
+      countIo.observe(el);
+    });
+  };
+
   var ready = function () {
     root.classList.add('is-ready');
     Array.prototype.forEach.call(heroParts, function (el) {
       el.classList.add('in');
     });
+    startCounters();
   };
+
+  // --- 1b. the opening story -----------------------------------------------
+  // An event leaves hookline, the subscriber answers 500, the delivery backs
+  // off and retries, the second attempt lands. Then the wire goes and the
+  // eyebrow, the name and the figures take its place. Built here rather than
+  // in the HTML so the page without JavaScript never carries it. Once a
+  // session, and any click, key, wheel or scroll ends it early.
+  var STORY_KEY = 'aldreny.hero.story';
+  var STORY_END = 5600;   // the wire goes here, then the identity rises
+  var storyEl = null;
+  var storyDone = false;
+
+  var seenStory = function () {
+    try {
+      return window.sessionStorage.getItem(STORY_KEY) === '1';
+    } catch (e) {
+      return true;
+    }
+  };
+
+  var onHide = function () {
+    if (document.hidden) finishStory();
+  };
+
+  var finishStory = function () {
+    if (storyDone) return;
+    storyDone = true;
+    var el = storyEl;
+    storyEl = null;
+    if (el) {
+      el.classList.add('story-out');
+      window.setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 700);
+    }
+    window.removeEventListener('click', finishStory, true);
+    window.removeEventListener('wheel', finishStory, true);
+    window.removeEventListener('touchstart', finishStory, true);
+    window.removeEventListener('keydown', finishStory, true);
+    window.removeEventListener('scroll', finishStory, true);
+    document.removeEventListener('visibilitychange', onHide);
+    ready();
+  };
+
+  var startStory = function () {
+    var el = document.createElement('div');
+    el.className = 'story';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<div class="story-head"><span>hookline</span><span>subscriber</span></div>' +
+      '<div class="story-rail">' +
+        '<span class="story-wait"></span>' +
+        '<span class="story-node story-node--fail"></span>' +
+        '<span class="story-node story-node--ok"></span>' +
+        '<span class="story-token story-token--1"></span>' +
+        '<span class="story-token story-token--2"></span>' +
+      '</div>' +
+      '<ol class="story-log">' +
+        '<li class="story-row story-row--1"><span>attempt 1</span>' +
+          '<span class="story-code--500">500</span><span>13 ms</span></li>' +
+        '<li class="story-row story-row--wait"><span>retry in 1.1s</span></li>' +
+        '<li class="story-row story-row--2"><span>attempt 2</span>' +
+          '<span class="story-code--200">200</span><span>9 ms</span>' +
+          '<span class="story-tag">delivered</span></li>' +
+      '</ol>';
+    heroEl.appendChild(el);
+    storyEl = el;
+    try {
+      window.sessionStorage.setItem(STORY_KEY, '1');
+    } catch (e) {}
+    window.addEventListener('click', finishStory, true);
+    window.addEventListener('wheel', finishStory, true);
+    window.addEventListener('touchstart', finishStory, true);
+    window.addEventListener('keydown', finishStory, true);
+    window.addEventListener('scroll', finishStory, true);
+    document.addEventListener('visibilitychange', onHide);
+    window.setTimeout(finishStory, STORY_END);
+  };
+
   if (reduce) {
     ready();
+  } else if (heroEl && !seenStory()) {
+    startStory();
   } else {
     requestAnimationFrame(function () {
       requestAnimationFrame(ready);
@@ -140,41 +262,7 @@ var LIVE_DEMOS = {
 
   if (reduce) return;
 
-  // --- 3. counters ---------------------------------------------------------
-  var runCount = function (el) {
-    var target = parseInt(el.getAttribute('data-count'), 10);
-    if (isNaN(target) || target < 4) return;
-    var start = null;
-    var duration = 1150;
-    var step = function (now) {
-      if (start === null) start = now;
-      var t = Math.min((now - start) / duration, 1);
-      var eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = String(Math.round(target * eased));
-      if (t < 1) requestAnimationFrame(step);
-      else el.textContent = String(target);
-    };
-    el.textContent = '0';
-    requestAnimationFrame(step);
-  };
-
-  if (canObserve && figures.length) {
-    var countIo = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          runCount(entry.target);
-          countIo.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.6 }
-    );
-    Array.prototype.forEach.call(figures, function (el) {
-      countIo.observe(el);
-    });
-  }
-
-  // --- 4. scroll: progress hairline, active nav, screenshot drift ----------
+  // --- 3. scroll: progress hairline, active nav, screenshot drift ----------
   var sections = [];
   Array.prototype.forEach.call(navLinks, function (link) {
     var id = (link.getAttribute('href') || '').replace('#', '');
