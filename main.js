@@ -195,21 +195,47 @@ var LIVE_DEMOS = {
     window.setTimeout(finishStory, STORY_END);
   };
 
-  // --- 1c. the field behind the hero ---------------------------------------
-  // Three deliveries crossing the grid, built here so nothing moves under
-  // reduced motion. The grid itself is CSS and is there either way.
-  var buildField = function () {
-    var field = document.createElement('span');
-    field.className = 'field';
-    field.setAttribute('aria-hidden', 'true');
-    field.innerHTML =
-      '<span class="field-pulse"></span>' +
-      '<span class="field-pulse"></span>' +
-      '<span class="field-pulse"></span>';
-    heroEl.appendChild(field);
+  // --- 1c. the traffic behind the hero -------------------------------------
+  // Six light trails at different distances. Built here so that the still
+  // frame painted in motion.css is what a browser without JavaScript, or a
+  // visitor who asked for reduced motion, keeps. The streaks only animate
+  // while the hero is on screen and the tab is visible: scrolled past, a phone
+  // stops paying for them.
+  var buildTrails = function () {
+    var wrap = document.createElement('span');
+    wrap.className = 'trails';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML =
+      '<span class="trail"></span><span class="trail"></span>' +
+      '<span class="trail"></span><span class="trail"></span>' +
+      '<span class="trail"></span><span class="trail"></span>';
+    heroEl.appendChild(wrap);
+    heroEl.classList.add('is-trailed');
+    requestAnimationFrame(function () {
+      wrap.classList.add('is-on');
+    });
+
+    var setPaused = function (paused) {
+      wrap.classList.toggle('is-paused', paused);
+    };
+
+    if (canObserve) {
+      new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            setPaused(!entry.isIntersecting);
+          });
+        },
+        { threshold: 0 }
+      ).observe(heroEl);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      wrap.classList.toggle('is-hidden', document.hidden);
+    });
   };
 
-  if (heroEl && !reduce) buildField();
+  if (heroEl && !reduce) buildTrails();
 
   if (reduce) {
     ready();

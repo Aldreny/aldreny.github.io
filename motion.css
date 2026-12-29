@@ -411,15 +411,16 @@ html.js .case-shot.in .shot-veil {
   .story-rail::after { right: -1.5px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .story { display: none; }
-}
-
 /* ---------------------------------------------------------------------------
-   The field behind the hero. A faint grid of hairlines with its light falling
-   off toward the edges, and three deliveries crossing it on the grid's own
-   rows. The grid is painted by CSS, so it is there with JavaScript off; the
-   crossings are built by main.js and are gone under reduced motion.
+   Behind the hero: a long exposure. No grid, no shapes, nothing to read as
+   structure - six streaks of light crossing the frame at different distances,
+   each softer or sharper, wider or thinner, faster or slower according to how
+   far away it is. The same story the opening tells: events moving, none lost.
+
+   The still frame is painted here in CSS, so a browser without JavaScript, or
+   a visitor who asked for reduced motion, gets the photograph and not a hole.
+   main.js swaps in the moving version, and only animates it while the hero is
+   actually on screen.
    --------------------------------------------------------------------------- */
 
 .hero::before {
@@ -429,47 +430,170 @@ html.js .case-shot.in .shot-veil {
   z-index: -1;
   pointer-events: none;
   background-image:
-    radial-gradient(95% 82% at 20% 0%,
+    radial-gradient(92% 80% at 18% 2%,
       rgba(10, 11, 13, 0) 0%,
-      rgba(10, 11, 13, 0.46) 46%,
-      rgba(10, 11, 13, 0.92) 86%),
-    repeating-linear-gradient(90deg, rgba(169, 155, 255, 0.038) 0 1px, transparent 1px 96px),
-    repeating-linear-gradient(0deg, rgba(169, 155, 255, 0.031) 0 1px, transparent 1px 96px);
+      rgba(10, 11, 13, 0.42) 48%,
+      rgba(10, 11, 13, 0.9) 88%);
 }
 
-.field {
+/* the still: the same light, stopped. Present with JavaScript off and under
+   reduced motion, where nothing should move. Soft enough to read as haze, not
+   as a drawn rule. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 1200ms ease;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(90deg,
+    rgba(0, 0, 0, 0) 0%, #000 8%, #000 92%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(90deg,
+    rgba(0, 0, 0, 0) 0%, #000 8%, #000 92%, rgba(0, 0, 0, 0) 100%);
+  background-image:
+    radial-gradient(52% 1.6% at 36% 13%, rgba(214, 220, 255, 0.17), rgba(214, 220, 255, 0) 100%),
+    radial-gradient(30% 1.2% at 62% 33%, rgba(169, 155, 255, 0.24), rgba(169, 155, 255, 0) 100%),
+    radial-gradient(68% 2.2% at 24% 54%, rgba(169, 155, 255, 0.14), rgba(169, 155, 255, 0) 100%),
+    radial-gradient(34% 1.4% at 58% 71%, rgba(242, 227, 205, 0.15), rgba(242, 227, 205, 0) 100%),
+    radial-gradient(24% 1.1% at 74% 88%, rgba(169, 155, 255, 0.16), rgba(169, 155, 255, 0) 100%);
+}
+.hero.is-trailed::after { opacity: 0; }
+
+/* the moving version ------------------------------------------------------ */
+
+.trails {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  --cell: 96px;
-  transition: opacity 1400ms ease;
+  opacity: 0;
+  transition: opacity 1800ms ease;
+  /* the traffic passes behind the name and the figures, not through them */
+  -webkit-mask-image:
+    radial-gradient(78% 84% at 30% 42%,
+      rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.88) 58%, #000 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 6%, #000 94%, rgba(0, 0, 0, 0) 100%);
+  mask-image:
+    radial-gradient(78% 84% at 30% 42%,
+      rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.88) 58%, #000 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 6%, #000 94%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
-html.js .hero.is-settled .field { opacity: 0.42; }
+.trails.is-on { opacity: 0.62; }
+html.js .hero.is-settled .trails.is-on { opacity: 1; }
+.trails.is-paused .trail,
+.trails.is-hidden .trail { animation-play-state: paused; }
 
-.field-pulse {
+/* One streak: a thin line of light with the bloom around it, the way a moving
+   light burns into a long exposure. Both are painted on the same element - the
+   line as a short horizontal gradient, the bloom as a vertical one - and a mask
+   fades the ends so nothing starts or stops with an edge. No filter: a blur on
+   this element would clip its own bloom. */
+.trail {
   position: absolute;
   left: 0;
-  width: 26%;
-  height: 1px;
-  opacity: 0.5;
+  top: var(--y);
+  width: var(--len);
+  height: var(--halo);
+  margin-top: calc(var(--halo) / -2);
+  opacity: var(--o);
   will-change: transform;
-  background: linear-gradient(90deg,
-    rgba(169, 155, 255, 0) 0%,
-    rgba(169, 155, 255, 0.04) 42%,
-    rgba(169, 155, 255, 0.28) 84%,
-    rgba(169, 155, 255, 0.55) 95%,
-    rgba(169, 155, 255, 0) 100%);
-  animation: field-travel 19s linear infinite;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0%,
+      var(--c) 14%,
+      var(--c-core) 46%,
+      var(--c) 80%,
+      rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0) 0%,
+      var(--c-halo) 32%,
+      var(--c) 43%,
+      var(--c-core) 50%,
+      var(--c) 57%,
+      var(--c-halo) 68%,
+      rgba(255, 255, 255, 0) 100%);
+  background-size: 100% var(--h), 100% 100%;
+  background-position: 50% 50%, 0 0;
+  -webkit-mask-image: linear-gradient(90deg,
+    rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 7%, #000 26%, #000 90%,
+    rgba(0, 0, 0, 0.45) 97%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(90deg,
+    rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 7%, #000 26%, #000 90%,
+    rgba(0, 0, 0, 0.45) 97%, rgba(0, 0, 0, 0) 100%);
+  animation:
+    trail-run var(--dur) linear var(--delay) infinite,
+    trail-breathe calc(var(--dur) * 0.41) ease-in-out var(--delay) infinite;
 }
-.field-pulse:nth-child(1) { top: calc(var(--cell) * 2); animation-duration: 19s; animation-delay: -3s; }
-.field-pulse:nth-child(2) { top: calc(var(--cell) * 5); animation-duration: 27s; animation-delay: -12s; }
-.field-pulse:nth-child(3) { top: calc(var(--cell) * 7); animation-duration: 23s; animation-delay: -18s; opacity: 0.3; }
 
-@keyframes field-travel {
-  from { transform: translate3d(-115%, 0, 0); }
-  to   { transform: translate3d(330%, 0, 0); }
+@keyframes trail-run {
+  from { transform: translate3d(-118%, var(--y0), 0) rotate(var(--a)); }
+  to   { transform: translate3d(var(--travel), var(--y1), 0) rotate(var(--a)); }
+}
+
+/* each streak brightens a little as it comes toward the viewer */
+@keyframes trail-breathe {
+  0%, 100% { opacity: calc(var(--o) * 0.8); }
+  50%      { opacity: var(--o); }
+}
+
+/* 1 - the far one: a wide dim bloom, the slowest thing in the frame */
+.trail:nth-child(1) {
+  --y: 12%; --len: 44%; --halo: 56px; --h: 2px; --o: 0.62;
+  --a: -1.6deg; --dur: 58s; --delay: -9s; --travel: 320%; --y0: -5px; --y1: 7px;
+  --c-halo: rgba(198, 205, 255, 0.2);
+  --c: rgba(214, 220, 255, 0.34);
+  --c-core: rgba(246, 247, 255, 0.96);
+}
+
+/* 2 - the near one: short, tight, fast, the brightest thing here */
+.trail:nth-child(2) {
+  --y: 32%; --len: 24%; --halo: 26px; --h: 2.5px; --o: 0.95;
+  --a: -5.2deg; --dur: 27s; --delay: -4s; --travel: 480%; --y0: 4px; --y1: -6px;
+  --c-halo: rgba(169, 155, 255, 0.28);
+  --c: rgba(182, 170, 255, 0.55);
+  --c-core: rgba(242, 238, 255, 1);
+}
+
+/* 3 - the deepest: a long soft burn, barely moving, out of focus */
+.trail:nth-child(3) {
+  --y: 54%; --len: 62%; --halo: 96px; --h: 3px; --o: 0.46;
+  --a: -2.6deg; --dur: 96s; --delay: -47s; --travel: 300%; --y0: -3px; --y1: 5px;
+  --c-halo: rgba(169, 155, 255, 0.16);
+  --c: rgba(169, 155, 255, 0.3);
+  --c-core: rgba(206, 198, 255, 0.46);
+}
+
+/* 4 - the warm one: a street light rather than a signal */
+.trail:nth-child(4) {
+  --y: 71%; --len: 32%; --halo: 36px; --h: 1.5px; --o: 0.64;
+  --a: -3.4deg; --dur: 41s; --delay: -22s; --travel: 420%; --y0: 3px; --y1: -5px;
+  --c-halo: rgba(242, 227, 205, 0.14);
+  --c: rgba(242, 227, 205, 0.3);
+  --c-core: rgba(255, 247, 234, 0.94);
+}
+
+/* 5 - a thin fast one low in the frame, mostly an impression */
+.trail:nth-child(5) {
+  --y: 88%; --len: 20%; --halo: 24px; --h: 1px; --o: 0.52;
+  --a: -6deg; --dur: 33s; --delay: -12s; --travel: 540%; --y0: -4px; --y1: 4px;
+  --c-halo: rgba(169, 155, 255, 0.16);
+  --c: rgba(190, 180, 255, 0.32);
+  --c-core: rgba(232, 226, 255, 0.9);
+}
+
+/* 6 - the quiet mid-ground streak that ties the frame together */
+.trail:nth-child(6) {
+  --y: 24%; --len: 52%; --halo: 46px; --h: 2px; --o: 0.46;
+  --a: -0.9deg; --dur: 78s; --delay: -33s; --travel: 290%; --y0: 4px; --y1: -4px;
+  --c-halo: rgba(205, 212, 255, 0.16);
+  --c: rgba(205, 212, 255, 0.26);
+  --c-core: rgba(240, 242, 255, 0.86);
 }
 
 @media (max-width: 820px) {
@@ -477,17 +601,45 @@ html.js .hero.is-settled .field { opacity: 0.42; }
     background-image:
       radial-gradient(130% 100% at 24% 4%,
         rgba(10, 11, 13, 0) 0%,
-        rgba(10, 11, 13, 0.45) 55%,
-        rgba(10, 11, 13, 0.9) 100%),
-      repeating-linear-gradient(90deg, rgba(169, 155, 255, 0.036) 0 1px, transparent 1px 64px),
-      repeating-linear-gradient(0deg, rgba(169, 155, 255, 0.03) 0 1px, transparent 1px 64px);
+        rgba(10, 11, 13, 0.44) 55%,
+        rgba(10, 11, 13, 0.9) 100%);
   }
-  .field { --cell: 64px; }
-  .field-pulse:nth-child(1) { animation-duration: 23s; }
-  .field-pulse:nth-child(2) { animation-duration: 31s; }
-  .field-pulse:nth-child(3) { display: none; }
+  /* a tall narrow frame: the traffic runs steeper, closer to the edges, and
+     two of the six are dropped so a phone draws four */
+  .hero::after {
+    background-image:
+      radial-gradient(64% 1.8% at 44% 6%, rgba(214, 220, 255, 0.18), rgba(214, 220, 255, 0) 100%),
+      radial-gradient(46% 1.4% at 60% 16%, rgba(169, 155, 255, 0.2), rgba(169, 155, 255, 0) 100%),
+      radial-gradient(58% 1.8% at 38% 43%, rgba(169, 155, 255, 0.12), rgba(169, 155, 255, 0) 100%),
+      radial-gradient(34% 1.4% at 66% 62%, rgba(242, 227, 205, 0.12), rgba(242, 227, 205, 0) 100%);
+  }
+  .trails {
+    -webkit-mask-image:
+      radial-gradient(86% 52% at 44% 28%,
+        rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.78) 62%, #000 100%),
+      linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 5%, #000 95%, rgba(0, 0, 0, 0) 100%);
+    mask-image:
+      radial-gradient(86% 52% at 44% 28%,
+        rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.78) 62%, #000 100%),
+      linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 5%, #000 95%, rgba(0, 0, 0, 0) 100%);
+  }
+
+  .trail:nth-child(1) {
+    --y: 4%; --len: 56%; --halo: 34px; --h: 2px; --dur: 30s; --a: -2.6deg;
+  }
+  .trail:nth-child(2) {
+    --y: 16%; --len: 40%; --halo: 24px; --h: 2px; --dur: 18s; --a: -6.5deg;
+  }
+  .trail:nth-child(4) {
+    --y: 43%; --len: 48%; --halo: 30px; --h: 1.5px; --dur: 26s; --a: -4.6deg;
+  }
+  .trail:nth-child(5) {
+    --y: 62%; --len: 32%; --halo: 22px; --h: 1.5px; --dur: 15s; --a: -8deg;
+  }
+  .trail:nth-child(3),
+  .trail:nth-child(6) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field { display: none; }
+  .trails { display: none; }
 }
